@@ -1,6 +1,6 @@
 
 from app import schemas
-from app.analysis import analyze_resume_text
+from app.analysis import analyze_resume_text, analyze_job_description
 import os
 import uuid
 
@@ -127,4 +127,39 @@ def analyze_uploaded_resume(
         "resume_id": resume.id,
         "file_name": resume.file_name,
         **analysis,
+    }
+
+
+@router.post("/{resume_id}/match-job", response_model=schemas.JobDescriptionMatchResponse)
+def match_resume_with_job_description(
+    resume_id: int,
+    request: schemas.JobDescriptionMatchRequest,
+    db: Session = Depends(get_db),
+    current_student: models.Student = Depends(get_current_student),
+):
+    """Compare an uploaded resume against a job description."""
+
+    resume = (
+        db.query(models.Resume)
+        .filter(
+            models.Resume.id == resume_id,
+            models.Resume.student_id == current_student.id,
+        )
+        .first()
+    )
+
+    if not resume:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Resume not found.",
+        )
+
+    result = analyze_job_description(
+        resume_text=resume.extracted_text or "",
+        job_description=request.job_description,
+    )
+
+    return {
+        "resume_id": resume.id,
+        **result,
     }
