@@ -54,6 +54,7 @@ class StudentDashboardResponse(BaseModel):
     graduation_year: int | None
     created_at: datetime
 
+
 class ResumeAnalysisResponse(BaseModel):
     resume_id: int
     file_name: str
@@ -61,6 +62,12 @@ class ResumeAnalysisResponse(BaseModel):
     total_skills: int
     word_count: int
     suggestions: list[str]
+
+    ats_score: int = 0
+    score_breakdown: dict[str, int] = {}
+    section_analysis: dict = {}
+    keyword_analysis: dict = {}
+
 
 class JobCreate(BaseModel):
     title: str = Field(min_length=2, max_length=150)
@@ -174,3 +181,19 @@ class AssessmentHistoryResponse(BaseModel):
     score_percentage: int
     topic_performance: dict[str, TopicPerformance]
     created_at: datetime
+
+
+class JobDescriptionMatchRequest(BaseModel):
+    job_description: str = Field(min_length=20, max_length=15000)
+
+
+class JobDescriptionMatchResponse(BaseModel):
+    resume_id: int
+    match_percentage: int
+    skill_match_percentage: int
+    keyword_match_percentage: int
+    matched_skills: list[str]
+    missing_skills: list[str]
+    matched_keywords: list[str]
+    missing_keywords: list[str]
+    recommendations: list[str]
