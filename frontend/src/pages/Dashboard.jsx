@@ -3,8 +3,13 @@ function Dashboard() {
     const features = [
         {
             title: "Resume Analysis",
-            description: "Upload and analyze your resume to identify strengths and weaknesses.",
+            description: "Upload and analyze your resume to identify strengths and weaknesses, check your ATS score, and get improvement suggestions.",
             path: "/resume",
+        },
+        {
+            title: "Resume Builder",
+            description: "Create a professional resume with a live preview and download it as a PDF.",
+            path: "/resume-builder",
         },
         {
             title: "Job Recommendations",
@@ -81,6 +86,7 @@ function Dashboard() {
                     Welcome! Manage your career preparation from one place.
                 </p>
 
+                {/* Feature Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {features.map((feature) => (
                         <div
@@ -105,7 +111,8 @@ function Dashboard() {
                     ))}
                 </div>
 
-                <div className="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition">
+                {/* Placement Analytics */}
+                <div className="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition mt-6">
                     <h3 className="text-xl font-bold text-slate-800 mb-2">
                         Placement Analytics
                     </h3>
@@ -123,7 +130,8 @@ function Dashboard() {
                     </button>
                 </div>
 
-                <div className="bg-white rounded-xl shadow p-6 hover:shadow-lg transition">
+                {/* Notifications */}
+                <div className="bg-white rounded-xl shadow p-6 hover:shadow-lg transition mt-6">
                     <div className="text-3xl mb-3">🔔</div>
 
                     <h3 className="text-xl font-bold mb-2">
@@ -142,8 +150,6 @@ function Dashboard() {
                         Open Notifications →
                     </button>
                 </div>
-
-
             </main>
         </div>
     );

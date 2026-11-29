@@ -19,6 +19,7 @@ import LiveJobs from "./pages/LiveJobs";
 import Applications from "./pages/Applications";
 import Analytics from "./pages/Analytics";
 import Notifications from "./pages/Notifications";
+import ResumeBuilder from "./pages/ResumeBuilder";
 
 function ProtectedRoute({ children }) {
   const token = localStorage.getItem("access_token");
@@ -86,6 +87,11 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route path="/resume-builder" element={
+          <ProtectedRoute>
+            <ResumeBuilder />
+          </ProtectedRoute>
+        } />
       </Routes>
     </BrowserRouter>
   );
