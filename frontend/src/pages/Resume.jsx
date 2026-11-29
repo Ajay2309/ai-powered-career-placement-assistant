@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
@@ -9,19 +8,22 @@ function Resume() {
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
+  const [matching, setMatching] = useState(false);
+
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("info");
+
   const [resume, setResume] = useState(null);
   const [analysis, setAnalysis] = useState(null);
 
-  // Handle API errors safely
+  const [jobDescription, setJobDescription] = useState("");
+  const [jobMatch, setJobMatch] = useState(null);
+
   const getErrorMessage = (error, fallback) => {
     const detail = error.response?.data?.detail;
 
     if (Array.isArray(detail)) {
-      return detail
-        .map((item) => item.msg || "Validation error")
-        .join(", ");
+      return detail.map((item) => item.msg || "Validation error").join(", ");
     }
 
     if (typeof detail === "string") {
@@ -31,19 +33,18 @@ function Resume() {
     return fallback;
   };
 
-  // Display status messages
   const showMessage = (text, type = "info") => {
     setMessage(text);
     setMessageType(type);
   };
 
-  // Handle PDF selection
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
 
     setMessage("");
     setResume(null);
     setAnalysis(null);
+    setJobMatch(null);
 
     if (!selectedFile) {
       setFile(null);
@@ -71,7 +72,6 @@ function Resume() {
     showMessage("PDF selected successfully.", "success");
   };
 
-  // Upload resume
   const handleUpload = async (e) => {
     e.preventDefault();
 
@@ -84,6 +84,7 @@ function Resume() {
     setMessage("");
     setResume(null);
     setAnalysis(null);
+    setJobMatch(null);
 
     try {
       const formData = new FormData();
@@ -98,21 +99,12 @@ function Resume() {
       setResume(response.data);
       setFile(null);
 
-      showMessage(
-        "Your resume has been uploaded successfully!",
-        "success"
-      );
+      showMessage("Your resume has been uploaded successfully!", "success");
     } catch (error) {
-      console.error(
-        "Resume upload error:",
-        error.response?.data || error
-      );
+      console.error("Resume upload error:", error.response?.data || error);
 
       showMessage(
-        getErrorMessage(
-          error,
-          "Resume upload failed. Please try again."
-        ),
+        getErrorMessage(error, "Resume upload failed. Please try again."),
         "error"
       );
     } finally {
@@ -120,7 +112,6 @@ function Resume() {
     }
   };
 
-  // Analyze uploaded resume
   const handleAnalyze = async () => {
     if (!resume?.resume_id) {
       showMessage("Please upload your resume first.", "error");
@@ -129,6 +120,7 @@ function Resume() {
 
     setAnalyzing(true);
     setAnalysis(null);
+    setJobMatch(null);
     setMessage("");
 
     try {
@@ -138,21 +130,12 @@ function Resume() {
 
       setAnalysis(response.data);
 
-      showMessage(
-        "Resume analysis completed successfully!",
-        "success"
-      );
+      showMessage("Resume analysis completed successfully!", "success");
     } catch (error) {
-      console.error(
-        "Resume analysis error:",
-        error.response?.data || error
-      );
+      console.error("Resume analysis error:", error.response?.data || error);
 
       showMessage(
-        getErrorMessage(
-          error,
-          "Resume analysis failed. Please try again."
-        ),
+        getErrorMessage(error, "Resume analysis failed. Please try again."),
         "error"
       );
     } finally {
@@ -160,22 +143,83 @@ function Resume() {
     }
   };
 
+  const handleJobMatch = async (e) => {
+    e.preventDefault();
+
+    if (!resume?.resume_id) {
+      showMessage("Please upload and analyze your resume first.", "error");
+      return;
+    }
+
+    if (jobDescription.trim().length < 20) {
+      showMessage(
+        "Please enter a job description with at least 20 characters.",
+        "error"
+      );
+      return;
+    }
+
+    setMatching(true);
+    setJobMatch(null);
+    setMessage("");
+
+    try {
+      const response = await api.post(
+        `/resume/${resume.resume_id}/match-job`,
+        {
+          job_description: jobDescription,
+        }
+      );
+
+      setJobMatch(response.data);
+
+      showMessage("Job matching completed successfully!", "success");
+    } catch (error) {
+      console.error("Job match error:", error.response?.data || error);
+
+      showMessage(
+        getErrorMessage(error, "Job matching failed. Please try again."),
+        "error"
+      );
+    } finally {
+      setMatching(false);
+    }
+  };
+
+  const getScoreColor = (score) => {
+    if (score >= 80) return "text-green-600";
+    if (score >= 60) return "text-blue-600";
+    if (score >= 40) return "text-amber-600";
+    return "text-red-600";
+  };
+
+  const getScoreLabel = (score) => {
+    if (score >= 80) return "Excellent";
+    if (score >= 60) return "Good";
+    if (score >= 40) return "Needs Improvement";
+    return "Needs Significant Improvement";
+  };
+
+  const getProgressColor = (score) => {
+    if (score >= 80) return "bg-green-500";
+    if (score >= 60) return "bg-blue-500";
+    if (score >= 40) return "bg-amber-500";
+    return "bg-red-500";
+  };
+
   return (
     <div className="min-h-screen bg-slate-100 px-4 py-8 md:px-8">
-
-      <div className="max-w-5xl mx-auto">
+      <div className="max-w-6xl mx-auto">
 
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
-
           <div>
             <h1 className="text-3xl font-bold text-slate-900">
-              Resume Analysis
+              Resume Analysis & ATS Checker
             </h1>
 
             <p className="text-slate-500 mt-2">
-              Upload your resume and discover your technical skills
-              and areas for improvement.
+              Analyze your resume, check ATS compatibility, and match it with jobs.
             </p>
           </div>
 
@@ -184,14 +228,12 @@ function Resume() {
             onClick={() => navigate("/dashboard")}
             className="bg-slate-800 hover:bg-slate-700 text-white px-5 py-2.5 rounded-lg transition"
           >
-            ← Back to Dashboard
+            Back to Dashboard
           </button>
-
         </div>
 
         {/* Upload Section */}
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
-
           <div className="mb-6">
             <h2 className="text-xl font-bold text-slate-900">
               Upload Your Resume
@@ -203,12 +245,8 @@ function Resume() {
           </div>
 
           <form onSubmit={handleUpload}>
-
             <div className="border-2 border-dashed border-blue-300 rounded-xl bg-blue-50 p-8 text-center">
-
-              <div className="text-5xl mb-4">
-                📄
-              </div>
+              <div className="text-5xl mb-4">📄</div>
 
               <h3 className="text-lg font-semibold text-slate-800">
                 Select Your Resume
@@ -236,7 +274,6 @@ function Resume() {
                   Selected file: {file.name}
                 </div>
               )}
-
             </div>
 
             <button
@@ -248,7 +285,6 @@ function Resume() {
             >
               {loading ? "Uploading Resume..." : "Upload Resume"}
             </button>
-
           </form>
 
           {/* Status Message */}
@@ -265,15 +301,12 @@ function Resume() {
               {message}
             </div>
           )}
-
         </div>
 
-        {/* Uploaded Resume Details */}
+        {/* Uploaded Resume */}
         {resume && (
           <div className="mt-8 bg-white rounded-2xl shadow-sm border border-green-200 p-6">
-
             <div className="flex items-center gap-3 mb-5">
-
               <div className="bg-green-100 text-green-700 rounded-full w-11 h-11 flex items-center justify-center text-xl">
                 ✓
               </div>
@@ -287,11 +320,9 @@ function Resume() {
                   Your resume is ready for analysis.
                 </p>
               </div>
-
             </div>
 
             <div className="bg-slate-50 rounded-lg p-4 space-y-2">
-
               <p className="text-slate-700">
                 <strong>File Name:</strong> {resume.file_name}
               </p>
@@ -299,7 +330,6 @@ function Resume() {
               <p className="text-slate-700">
                 <strong>Resume ID:</strong> {resume.resume_id}
               </p>
-
             </div>
 
             <button
@@ -310,32 +340,136 @@ function Resume() {
                 disabled:opacity-50 text-white font-semibold
                 py-3 rounded-lg transition"
             >
-              {analyzing
-                ? "Analyzing Your Resume..."
-                : "Analyze My Resume"}
+              {analyzing ? "Analyzing Your Resume..." : "Analyze My Resume"}
             </button>
-
           </div>
         )}
 
-        {/* Resume Analysis Dashboard */}
+        {/* Analysis Dashboard */}
         {analysis && (
           <div className="mt-10 space-y-6">
 
-            {/* Dashboard Heading */}
+            {/* Dashboard Header */}
             <div>
               <h2 className="text-2xl font-bold text-slate-900">
                 Resume Analysis Dashboard
               </h2>
 
               <p className="text-slate-500 mt-2">
-                Review the results extracted from your uploaded resume.
+                Review your ATS score, resume sections, skills, and improvements.
               </p>
+            </div>
+
+            {/* ATS Score */}
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+
+                {/* Score Circle */}
+                <div className="flex flex-col items-center justify-center">
+                  <h3 className="text-lg font-bold text-slate-800 mb-5">
+                    ATS Compatibility Score
+                  </h3>
+
+                  <div
+                    className="w-48 h-48 rounded-full flex items-center justify-center"
+                    style={{
+                      background: `conic-gradient(
+                        ${
+                          (analysis.ats_score ?? 0) >= 80
+                            ? "#22c55e"
+                            : (analysis.ats_score ?? 0) >= 60
+                            ? "#3b82f6"
+                            : (analysis.ats_score ?? 0) >= 40
+                            ? "#f59e0b"
+                            : "#ef4444"
+                        } ${(analysis.ats_score ?? 0) * 3.6}deg,
+                        #e2e8f0 ${(analysis.ats_score ?? 0) * 3.6}deg
+                      )`,
+                    }}
+                  >
+                    <div className="w-36 h-36 rounded-full bg-white flex flex-col items-center justify-center shadow-inner">
+                      <span
+                        className={`text-5xl font-extrabold ${getScoreColor(
+                          analysis.ats_score ?? 0
+                        )}`}
+                      >
+                        {analysis.ats_score ?? 0}
+                      </span>
+
+                      <span className="text-slate-500 text-sm font-medium">
+                        out of 100
+                      </span>
+                    </div>
+                  </div>
+
+                  <span
+                    className={`mt-4 text-lg font-bold ${getScoreColor(
+                      analysis.ats_score ?? 0
+                    )}`}
+                  >
+                    {getScoreLabel(analysis.ats_score ?? 0)}
+                  </span>
+
+                  <p className="text-xs text-slate-500 text-center mt-2 max-w-xs">
+                    This is an estimated score based on resume structure,
+                    content, skills, and measurable achievements.
+                  </p>
+                </div>
+
+                {/* Score Breakdown */}
+                <div>
+                  <h3 className="text-lg font-bold text-slate-800 mb-5">
+                    Score Breakdown
+                  </h3>
+
+                  <div className="space-y-4">
+                    {Object.entries(analysis.score_breakdown || {}).map(
+                      ([category, points]) => {
+                        const maximumPoints = {
+                          "Contact Information": 10,
+                          Education: 15,
+                          "Technical Skills": 20,
+                          Projects: 20,
+                          Experience: 15,
+                          "Resume Length": 10,
+                          "Measurable Achievements": 10,
+                        };
+
+                        const max = maximumPoints[category] ?? 20;
+                        const percentage = (points / max) * 100;
+
+                        return (
+                          <div key={category}>
+                            <div className="flex justify-between items-center mb-1">
+                              <span className="text-sm font-medium text-slate-700">
+                                {category}
+                              </span>
+
+                              <span className="text-sm font-bold text-slate-800">
+                                {points}/{max}
+                              </span>
+                            </div>
+
+                            <div className="w-full bg-slate-100 rounded-full h-2.5">
+                              <div
+                                className={`h-2.5 rounded-full transition-all ${getProgressColor(
+                                  percentage
+                                )}`}
+                                style={{ width: `${percentage}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      }
+                    )}
+                  </div>
+                </div>
+
+              </div>
             </div>
 
             {/* Statistics */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-
               <div className="bg-blue-50 border border-blue-200 rounded-xl p-6">
                 <p className="text-sm font-medium text-blue-700">
                   Total Technical Skills
@@ -363,20 +497,58 @@ function Resume() {
                   Total words extracted from your resume
                 </p>
               </div>
+            </div>
 
+            {/* Resume Sections */}
+            <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+              <h3 className="text-xl font-bold text-slate-900 mb-5">
+                Resume Section Analysis
+              </h3>
+
+              {Object.entries(analysis.section_analysis || {}).length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {Object.entries(analysis.section_analysis).map(
+                    ([section, details]) => (
+                      <div
+                        key={section}
+                        className={`flex items-center justify-between p-4 rounded-lg border ${
+                          details.present
+                            ? "bg-green-50 border-green-200"
+                            : "bg-red-50 border-red-200"
+                        }`}
+                      >
+                        <span className="font-medium text-slate-800">
+                          {section}
+                        </span>
+
+                        <span
+                          className={`text-sm font-bold ${
+                            details.present
+                              ? "text-green-700"
+                              : "text-red-700"
+                          }`}
+                        >
+                          {details.present ? "✓ Present" : "✗ Missing"}
+                        </span>
+                      </div>
+                    )
+                  )}
+                </div>
+              ) : (
+                <p className="text-slate-500">
+                  Section analysis is not available.
+                </p>
+              )}
             </div>
 
             {/* Technical Skills */}
             <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
-
               <h3 className="text-xl font-bold text-slate-900 mb-4">
                 Technical Skills
               </h3>
 
               {analysis.skills?.length > 0 ? (
-
                 <div className="flex flex-wrap gap-3">
-
                   {analysis.skills.map((skill) => (
                     <span
                       key={skill}
@@ -385,79 +557,315 @@ function Resume() {
                       {skill}
                     </span>
                   ))}
-
                 </div>
-
               ) : (
-
                 <p className="text-slate-500">
                   No technical skills were detected in your resume.
                 </p>
-
               )}
-
             </div>
 
-            {/* Improvement Suggestions */}
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-6">
+            {/* Keyword Analysis */}
+            <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+              <h3 className="text-xl font-bold text-slate-900 mb-4">
+                Keyword Analysis
+              </h3>
 
+              {analysis.keyword_analysis?.keywords_found?.length > 0 ? (
+                <>
+                  <p className="text-sm text-slate-500 mb-4">
+                    {analysis.keyword_analysis.total_keywords_found ?? 0} technical
+                    keywords detected.
+                  </p>
+
+                  <div className="flex flex-wrap gap-2">
+                    {analysis.keyword_analysis.keywords_found.map((keyword) => (
+                      <span
+                        key={keyword}
+                        className="bg-purple-100 text-purple-800 px-3 py-1.5 rounded-full text-sm font-medium"
+                      >
+                        {keyword}
+                      </span>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <p className="text-slate-500">
+                  No keywords were detected.
+                </p>
+              )}
+
+              {analysis.keyword_analysis?.recommended_keywords?.length > 0 && (
+                <div className="mt-6">
+                  <h4 className="font-semibold text-slate-800 mb-3">
+                    Other Skills You May Want to Include
+                  </h4>
+
+                  <div className="flex flex-wrap gap-2">
+                    {analysis.keyword_analysis.recommended_keywords.map(
+                      (keyword) => (
+                        <span
+                          key={keyword}
+                          className="bg-slate-100 text-slate-700 px-3 py-1.5 rounded-full text-sm"
+                        >
+                          {keyword}
+                        </span>
+                      )
+                    )}
+                  </div>
+
+                  <p className="text-xs text-slate-500 mt-3">
+                    Only add skills that you genuinely know or have practiced.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Suggestions */}
+            <div className="bg-amber-50 border border-amber-200 rounded-xl p-6">
               <h3 className="text-xl font-bold text-amber-900 mb-4">
                 Resume Improvement Suggestions
               </h3>
 
               {analysis.suggestions?.length > 0 ? (
-
                 <div className="space-y-4">
-
                   {analysis.suggestions.map((suggestion, index) => (
-                    <div
-                      key={index}
-                      className="flex items-start gap-3"
-                    >
-
-                      <span className="bg-amber-200 text-amber-900
-                        w-7 h-7 flex items-center justify-center
-                        rounded-full font-bold shrink-0"
+                    <div key={index} className="flex items-start gap-3">
+                      <span
+                        className="bg-amber-200 text-amber-900 w-7 h-7 flex items-center justify-center rounded-full font-bold shrink-0"
                       >
                         {index + 1}
                       </span>
 
-                      <p className="text-slate-700 pt-1">
-                        {suggestion}
-                      </p>
-
+                      <p className="text-slate-700 pt-1">{suggestion}</p>
                     </div>
                   ))}
-
                 </div>
-
               ) : (
-
                 <p className="text-slate-600">
                   No additional improvement suggestions are available.
                 </p>
-
               )}
-
             </div>
 
-            {/* Analysis Summary */}
+            {/* Summary */}
             <div className="bg-slate-900 text-white rounded-xl p-6">
-
               <h3 className="text-xl font-bold mb-3">
                 Analysis Summary
               </h3>
 
               <p className="text-slate-300 leading-relaxed">
-                Your resume contains {analysis.word_count ?? 0} words
-                and {analysis.total_skills ?? analysis.skills?.length ?? 0}
-                detected technical skills.
+                Your resume contains {analysis.word_count ?? 0} words and{" "}
+                {analysis.total_skills ?? analysis.skills?.length ?? 0} detected
+                technical skills. Your estimated ATS score is{" "}
+                {analysis.ats_score ?? 0}/100. Review the score breakdown and
+                suggestions to strengthen your resume.
+              </p>
+            </div>
 
-                {" "}Review the improvement suggestions to identify
-                opportunities to strengthen your resume for placement
-                opportunities.
+            {/* Job Description Matcher */}
+            <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 md:p-8">
+              <h2 className="text-2xl font-bold text-slate-900 mb-2">
+                Match Resume With a Job Description
+              </h2>
+
+              <p className="text-slate-500 mb-6">
+                Paste a job description to see how closely your resume matches
+                its requirements.
               </p>
 
+              <form onSubmit={handleJobMatch}>
+                <label
+                  htmlFor="jobDescription"
+                  className="block text-sm font-semibold text-slate-700 mb-2"
+                >
+                  Job Description
+                </label>
+
+                <textarea
+                  id="jobDescription"
+                  value={jobDescription}
+                  onChange={(e) => {
+                    setJobDescription(e.target.value);
+                    setJobMatch(null);
+                  }}
+                  rows={8}
+                  maxLength={15000}
+                  placeholder="Paste the job description here..."
+                  className="w-full border border-slate-300 rounded-xl p-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y"
+                />
+
+                <div className="flex justify-between text-xs text-slate-500 mt-2">
+                  <span>Minimum 20 characters</span>
+                  <span>{jobDescription.length}/15000</span>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={matching || jobDescription.trim().length < 20}
+                  className="w-full mt-5 bg-indigo-600 hover:bg-indigo-700
+                    disabled:opacity-50 disabled:cursor-not-allowed
+                    text-white font-semibold py-3 rounded-lg transition"
+                >
+                  {matching ? "Matching Resume..." : "Match With Job"}
+                </button>
+              </form>
+
+              {/* Job Match Results */}
+              {jobMatch && (
+                <div className="mt-8 border-t border-slate-200 pt-8 space-y-6">
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-5 text-center">
+                      <p className="text-indigo-700 text-sm font-medium">
+                        Overall Match
+                      </p>
+
+                      <p className="text-4xl font-bold text-indigo-900 mt-2">
+                        {jobMatch.match_percentage}%
+                      </p>
+                    </div>
+
+                    <div className="bg-blue-50 border border-blue-200 rounded-xl p-5 text-center">
+                      <p className="text-blue-700 text-sm font-medium">
+                        Skill Match
+                      </p>
+
+                      <p className="text-4xl font-bold text-blue-900 mt-2">
+                        {jobMatch.skill_match_percentage}%
+                      </p>
+                    </div>
+
+                    <div className="bg-purple-50 border border-purple-200 rounded-xl p-5 text-center">
+                      <p className="text-purple-700 text-sm font-medium">
+                        Keyword Match
+                      </p>
+
+                      <p className="text-4xl font-bold text-purple-900 mt-2">
+                        {jobMatch.keyword_match_percentage}%
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Matched Skills */}
+                  <div>
+                    <h3 className="text-lg font-bold text-green-800 mb-3">
+                      Matched Skills ({jobMatch.matched_skills?.length ?? 0})
+                    </h3>
+
+                    {jobMatch.matched_skills?.length > 0 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {jobMatch.matched_skills.map((skill) => (
+                          <span
+                            key={skill}
+                            className="bg-green-100 text-green-800 px-3 py-2 rounded-full text-sm font-medium"
+                          >
+                            ✓ {skill}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-slate-500">
+                        No matching skills were found.
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Missing Skills */}
+                  <div>
+                    <h3 className="text-lg font-bold text-red-800 mb-3">
+                      Missing Skills ({jobMatch.missing_skills?.length ?? 0})
+                    </h3>
+
+                    {jobMatch.missing_skills?.length > 0 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {jobMatch.missing_skills.map((skill) => (
+                          <span
+                            key={skill}
+                            className="bg-red-100 text-red-800 px-3 py-2 rounded-full text-sm font-medium"
+                          >
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-green-700">
+                        Your resume contains all detected technical skills from
+                        this job description.
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Matched Keywords */}
+                  <div>
+                    <h3 className="text-lg font-bold text-slate-800 mb-3">
+                      Matched Keywords
+                    </h3>
+
+                    {jobMatch.matched_keywords?.length > 0 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {jobMatch.matched_keywords.map((keyword) => (
+                          <span
+                            key={keyword}
+                            className="bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-full text-sm"
+                          >
+                            {keyword}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-slate-500">
+                        No matching keywords were found.
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Missing Keywords */}
+                  <div>
+                    <h3 className="text-lg font-bold text-orange-800 mb-3">
+                      Missing Keywords
+                    </h3>
+
+                    {jobMatch.missing_keywords?.length > 0 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {jobMatch.missing_keywords.map((keyword) => (
+                          <span
+                            key={keyword}
+                            className="bg-orange-100 text-orange-800 px-3 py-1.5 rounded-full text-sm"
+                          >
+                            {keyword}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-green-700">
+                        No missing keywords detected.
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Recommendations */}
+                  {jobMatch.recommendations?.length > 0 && (
+                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-5">
+                      <h3 className="text-lg font-bold text-amber-900 mb-3">
+                        Job Match Recommendations
+                      </h3>
+
+                      <ul className="space-y-3">
+                        {jobMatch.recommendations.map((recommendation, index) => (
+                          <li key={index} className="flex gap-3 text-slate-700">
+                            <span className="text-amber-600 font-bold">
+                              {index + 1}.
+                            </span>
+
+                            <span>{recommendation}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
           </div>
