@@ -17,6 +17,7 @@ from app.assessment import router as assessment_router
 from app.live_jobs import router as live_jobs_router
 from app.application_tracker import router as application_tracker_router
 from app.notifications import router as notifications_router
+from app.ai_resume import router as ai_resume_router
 
 
 
@@ -44,6 +45,7 @@ app.include_router(assessment_router)
 app.include_router(live_jobs_router)
 app.include_router(application_tracker_router)
 app.include_router(notifications_router)
+app.include_router(ai_resume_router)
 
 
 @app.get("/")

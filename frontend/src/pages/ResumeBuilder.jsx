@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 const emptyEducation = {
   degree: "",
@@ -42,6 +43,144 @@ function ResumeBuilder() {
   const [experience, setExperience] = useState([]);
   const [skills, setSkills] = useState("");
   const [certifications, setCertifications] = useState("");
+
+  // AI Resume Generator state
+  const [summaryCareerGoal, setSummaryCareerGoal] = useState("");
+  const [summaryLoading, setSummaryLoading] = useState(false);
+  const [summaryMessage, setSummaryMessage] = useState("");
+  const [projectLoading, setProjectLoading] = useState({});
+  const [projectMessages, setProjectMessages] = useState({});
+  const [bulletText, setBulletText] = useState("");
+  const [bulletTargetRole, setBulletTargetRole] = useState("Software Developer");
+  const [bulletLoading, setBulletLoading] = useState(false);
+  const [bulletMessage, setBulletMessage] = useState("");
+  const [improvedBullet, setImprovedBullet] = useState("");
+  const [selectedExperience, setSelectedExperience] = useState("0");
+
+  const aiApi = axios.create({
+    baseURL: "http://127.0.0.1:8000",
+  });
+
+  aiApi.interceptors.request.use((config) => {
+    const token = localStorage.getItem("access_token");
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  });
+
+  const getAIErrorMessage = (error) => {
+    if (error.response?.status === 401) {
+      return "Your login session may have expired. Please log in again.";
+    }
+    if (error.response?.status === 422) {
+      return "Please complete the required fields with enough detail, then try again.";
+    }
+    if (error.response?.status === 503) {
+      return error.response?.data?.detail || "The AI service is not configured on the backend.";
+    }
+    if (error.response?.status === 502) {
+      return "The AI service could not generate content. Check the backend terminal; your OpenAI API account may need credits.";
+    }
+    return error.response?.data?.detail || "Something went wrong. Please try again.";
+  };
+
+  const generateSummary = async () => {
+    setSummaryLoading(true);
+    setSummaryMessage("");
+    try {
+      const educationText = education
+        .filter((item) => item.degree || item.institution)
+        .map((item) => `${item.degree} - ${item.institution} (${item.year})`)
+        .join("; ");
+
+      const experienceText = experience.length
+        ? experience.map((item) => `${item.role} at ${item.company}: ${item.description}`).join("; ")
+        : "Fresher";
+
+      const response = await aiApi.post("/ai-resume/professional-summary", {
+        skills,
+        education: educationText || "Education details not provided",
+        experience: experienceText,
+        career_goal: summaryCareerGoal || personal.title || "Entry-level software development role",
+      });
+
+      updatePersonal("summary", response.data.generated_content);
+      setSummaryMessage("Summary generated and added to your resume.");
+    } catch (error) {
+      setSummaryMessage(getAIErrorMessage(error));
+    } finally {
+      setSummaryLoading(false);
+    }
+  };
+
+  const generateProjectDescription = async (index) => {
+    const project = projects[index];
+    setProjectLoading((prev) => ({ ...prev, [index]: true }));
+    setProjectMessages((prev) => ({ ...prev, [index]: "" }));
+    try {
+      const response = await aiApi.post("/ai-resume/project-description", {
+        project_name: project.title,
+        technologies: project.technologies,
+        project_details: project.description,
+      });
+
+      updateProject(index, "description", response.data.generated_content);
+      setProjectMessages((prev) => ({
+        ...prev,
+        [index]: "Project description generated and added.",
+      }));
+    } catch (error) {
+      setProjectMessages((prev) => ({
+        ...prev,
+        [index]: getAIErrorMessage(error),
+      }));
+    } finally {
+      setProjectLoading((prev) => ({ ...prev, [index]: false }));
+    }
+  };
+
+  const improveBulletPoint = async () => {
+    setBulletLoading(true);
+    setBulletMessage("");
+    setImprovedBullet("");
+    try {
+      const response = await aiApi.post("/ai-resume/improve-bullet", {
+        bullet_point: bulletText,
+        target_role: bulletTargetRole || "Software Developer",
+      });
+      setImprovedBullet(response.data.generated_content);
+      setBulletMessage("Improved bullet point is ready. Review it before adding it.");
+    } catch (error) {
+      setBulletMessage(getAIErrorMessage(error));
+    } finally {
+      setBulletLoading(false);
+    }
+  };
+
+  const insertImprovedBullet = () => {
+    const index = Number(selectedExperience);
+    if (experience[index]) {
+      const existing = experience[index].description.trim();
+      updateExperience(
+        index,
+        "description",
+        existing ? `${existing}\n${improvedBullet}` : improvedBullet
+      );
+    } else {
+      setExperience((prev) => [
+        ...prev,
+        {
+          ...emptyExperience,
+          role: bulletTargetRole,
+          description: improvedBullet,
+        },
+      ]);
+      setSelectedExperience(String(experience.length));
+    }
+    setBulletText(improvedBullet);
+    setBulletMessage("Improved bullet point added to your experience section.");
+  };
 
   const updatePersonal = (field, value) => {
     setPersonal((prev) => ({
@@ -348,6 +487,34 @@ function ResumeBuilder() {
 
             {renderTextarea("Professional Summary", personal.summary, (v) =>
               updatePersonal("summary", v), "Write 2–4 lines about your skills, goals and strengths.", 4)}
+
+            <div style={{ background: "#eef2ff", padding: "16px", borderRadius: "10px", marginTop: "8px" }}>
+              <strong style={{ display: "block", marginBottom: "8px", color: "#3730a3" }}>
+                AI Professional Summary Generator
+              </strong>
+              {renderField(
+                "Target role / Career goal",
+                summaryCareerGoal,
+                setSummaryCareerGoal,
+                "e.g. Python Developer, Frontend Developer"
+              )}
+              <button
+                type="button"
+                style={{ ...buttonStyle, opacity: summaryLoading ? 0.7 : 1 }}
+                onClick={generateSummary}
+                disabled={summaryLoading}
+              >
+                {summaryLoading ? "Generating..." : "Generate Professional Summary"}
+              </button>
+              {summaryMessage && (
+                <p role="status" style={{ fontSize: "13px", marginBottom: 0, color: summaryMessage.includes("added") ? "#166534" : "#b91c1c" }}>
+                  {summaryMessage}
+                </p>
+              )}
+              <p style={{ fontSize: "12px", color: "#6b7280", marginBottom: 0 }}>
+                Uses your skills, education and experience. Review the generated text before submitting applications.
+              </p>
+            </div>
           </section>
 
           {/* Education */}
@@ -451,6 +618,25 @@ function ResumeBuilder() {
                 {renderField("Technologies Used", item.technologies, (v) =>
                   updateProject(index, "technologies", v), "React, FastAPI, PostgreSQL")}
 
+                <div style={{ marginBottom: "14px" }}>
+                  <button
+                    type="button"
+                    style={{ ...secondaryButtonStyle, borderColor: "#a5b4fc", color: "#3730a3" }}
+                    onClick={() => generateProjectDescription(index)}
+                    disabled={Boolean(projectLoading[index])}
+                  >
+                    {projectLoading[index] ? "Generating..." : "Improve with AI"}
+                  </button>
+                  {projectMessages[index] && (
+                    <p role="status" style={{ fontSize: "13px", color: projectMessages[index].includes("added") ? "#166534" : "#b91c1c", marginBottom: 0 }}>
+                      {projectMessages[index]}
+                    </p>
+                  )}
+                  <p style={{ fontSize: "12px", color: "#6b7280", margin: "6px 0 0" }}>
+                    Enter the project name, technologies and a short factual description first.
+                  </p>
+                </div>
+
                 {renderField("Project Link", item.link, (v) =>
                   updateProject(index, "link", v), "GitHub repository URL")}
               </div>
@@ -515,6 +701,65 @@ function ResumeBuilder() {
               setCertifications,
               "Python Certification - Issuer\nSQL Certification - Issuer\nHackathon Achievement",
               5
+            )}
+          </section>
+
+          {/* AI Bullet Point Improver */}
+          <section style={sectionStyle}>
+            <h2 style={headingStyle}>AI Resume Bullet-Point Improver</h2>
+            <p style={{ fontSize: "13px", color: "#6b7280", marginTop: "-8px" }}>
+              Turn a basic responsibility or task into a clearer, professional resume bullet without adding made-up achievements.
+            </p>
+            {renderTextarea(
+              "Original bullet point / responsibility",
+              bulletText,
+              setBulletText,
+              "e.g. Worked on the frontend of a college project using React.",
+              3
+            )}
+            {renderField(
+              "Target job role",
+              bulletTargetRole,
+              setBulletTargetRole,
+              "e.g. Frontend Developer"
+            )}
+            {experience.length > 0 && (
+              <div style={{ marginBottom: "15px" }}>
+                <label style={labelStyle}>Add the improved bullet to</label>
+                <select
+                  value={selectedExperience}
+                  onChange={(e) => setSelectedExperience(e.target.value)}
+                  style={inputStyle}
+                >
+                  {experience.map((item, index) => (
+                    <option key={index} value={String(index)}>
+                      {item.role || `Experience ${index + 1}`}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <button
+              type="button"
+              style={{ ...buttonStyle, opacity: bulletLoading ? 0.7 : 1 }}
+              onClick={improveBulletPoint}
+              disabled={bulletLoading}
+            >
+              {bulletLoading ? "Improving..." : "Improve Bullet Point"}
+            </button>
+            {bulletMessage && (
+              <p role="status" style={{ fontSize: "13px", color: bulletMessage.includes("ready") || bulletMessage.includes("added") ? "#166534" : "#b91c1c" }}>
+                {bulletMessage}
+              </p>
+            )}
+            {improvedBullet && (
+              <div style={{ marginTop: "12px", padding: "14px", background: "#f9fafb", border: "1px solid #e5e7eb", borderRadius: "9px" }}>
+                <strong style={{ fontSize: "13px" }}>AI suggestion</strong>
+                <p style={{ whiteSpace: "pre-wrap", fontSize: "13px", lineHeight: "1.6" }}>{improvedBullet}</p>
+                <button type="button" style={secondaryButtonStyle} onClick={insertImprovedBullet}>
+                  Add to Experience
+                </button>
+              </div>
             )}
           </section>
         </div>
