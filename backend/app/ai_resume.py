@@ -134,3 +134,4 @@ def generate_project_description(request: ProjectRequest, current_student=Depend
 @router.post("/improve-bullet", response_model=AIContentResponse)
 def improve_resume_bullet(request: BulletRequest, current_student=Depends(get_current_student)):
     return {"generated_content": improve_bullet_text(request)}
+
