@@ -220,6 +220,25 @@ function Resume() {
     return "bg-red-500";
   };
 
+  // Suggest a practical resume section for each missing job keyword.
+  const getSuggestedSection = (keyword) => {
+    const value = String(keyword).toLowerCase();
+
+    if (/communication|leadership|teamwork|collaboration|problem.solving|adaptability/.test(value)) {
+      return "Soft Skills";
+    }
+
+    if (/intern|employment|client|customer|production|deployment|agile|scrum|worked/.test(value)) {
+      return "Experience";
+    }
+
+    if (/project|develop|built|implemented|application|api|website|system|prototype/.test(value)) {
+      return "Projects";
+    }
+
+    return "Technical Skills";
+  };
+
   return (
     <div className="min-h-screen bg-slate-100 px-4 py-8 md:px-8">
       <div className="max-w-6xl mx-auto">
@@ -934,6 +953,59 @@ function Resume() {
                     ) : (
                       <p className="text-green-700">
                         No missing keywords detected.
+                      </p>
+                    )}
+                  </div>
+
+                  {/* ATS Keyword Optimization Assistant */}
+                  <div className="rounded-2xl border border-indigo-200 bg-indigo-50 p-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
+                      <div>
+                        <h3 className="text-xl font-bold text-indigo-950">
+                          ATS Keyword Optimization Assistant
+                        </h3>
+                        <p className="text-sm text-indigo-800 mt-1">
+                          See how closely your resume matches the important keywords in this job description.
+                        </p>
+                      </div>
+
+                      <div className="rounded-xl bg-white border border-indigo-200 px-5 py-3 text-center shrink-0">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">
+                          Keyword Optimization Score
+                        </p>
+                        <p className="text-3xl font-extrabold text-indigo-950 mt-1">
+                          {jobMatch.keyword_match_percentage ?? 0}%
+                        </p>
+                      </div>
+                    </div>
+
+                    {jobMatch.missing_keywords?.length > 0 ? (
+                      <>
+                        <h4 className="font-semibold text-slate-900 mb-3">
+                          Where to address missing keywords
+                        </h4>
+                        <div className="space-y-3">
+                          {jobMatch.missing_keywords.map((keyword) => (
+                            <div
+                              key={keyword}
+                              className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-lg bg-white border border-indigo-100 p-4"
+                            >
+                              <span className="font-semibold text-slate-800">
+                                {keyword}
+                              </span>
+                              <span className="text-sm text-indigo-800">
+                                Suggested section: <strong>{getSuggestedSection(keyword)}</strong>
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                        <p className="text-xs text-slate-600 mt-4">
+                          These are placement suggestions, not claims about your experience. Add a keyword only when it accurately describes a skill, project, or experience you genuinely have.
+                        </p>
+                      </>
+                    ) : (
+                      <p className="text-green-800 font-medium">
+                        No missing keywords were identified for this job description. Keep your resume accurate and tailored to the role.
                       </p>
                     )}
                   </div>
