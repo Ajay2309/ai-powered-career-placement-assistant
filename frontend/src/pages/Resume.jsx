@@ -15,6 +15,7 @@ function Resume() {
 
   const [resume, setResume] = useState(null);
   const [analysis, setAnalysis] = useState(null);
+  const [previousAnalysis, setPreviousAnalysis] = useState(null);
 
   const [jobDescription, setJobDescription] = useState("");
   const [jobMatch, setJobMatch] = useState(null);
@@ -43,6 +44,12 @@ function Resume() {
 
     setMessage("");
     setResume(null);
+
+    // Keep the last completed score so it can be compared with the next upload.
+    if (analysis?.ats_score !== undefined && analysis?.ats_score !== null) {
+      setPreviousAnalysis(analysis);
+    }
+
     setAnalysis(null);
     setJobMatch(null);
 
@@ -119,6 +126,12 @@ function Resume() {
     }
 
     setAnalyzing(true);
+
+    // Preserve the current result when the user runs the analysis again.
+    if (analysis?.ats_score !== undefined && analysis?.ats_score !== null) {
+      setPreviousAnalysis(analysis);
+    }
+
     setAnalysis(null);
     setJobMatch(null);
     setMessage("");
@@ -215,7 +228,7 @@ function Resume() {
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
           <div>
             <h1 className="text-3xl font-bold text-slate-900">
-              Resume Analysis & ATS Checker
+              Resume ATS Optimization Dashboard
             </h1>
 
             <p className="text-slate-500 mt-2">
@@ -467,6 +480,87 @@ function Resume() {
 
               </div>
             </div>
+
+            {/* Before-and-After ATS Score Comparison */}
+            {previousAnalysis &&
+              previousAnalysis.ats_score !== undefined &&
+              previousAnalysis.ats_score !== null && (
+                <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6">
+                  <div className="mb-5">
+                    <h3 className="text-xl font-bold text-slate-900">
+                      Before-and-After ATS Score Comparison
+                    </h3>
+                    <p className="text-sm text-slate-500 mt-1">
+                      Compare your previous analyzed resume with the latest version.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+                    <div className="rounded-xl bg-slate-50 border border-slate-200 p-5 text-center">
+                      <p className="text-sm font-medium text-slate-600">
+                        Previous Score
+                      </p>
+                      <p className="text-4xl font-bold text-slate-800 mt-2">
+                        {previousAnalysis.ats_score}/100
+                      </p>
+                      <p className="text-xs text-slate-500 mt-1">
+                        {previousAnalysis.file_name || "Previous resume"}
+                      </p>
+                    </div>
+
+                    <div className="text-center">
+                      <p className="text-sm font-medium text-slate-600">
+                        Score Change
+                      </p>
+                      <p
+                        className={`text-3xl font-extrabold mt-2 ${
+                          (analysis.ats_score ?? 0) -
+                            (previousAnalysis.ats_score ?? 0) > 0
+                            ? "text-green-600"
+                            : (analysis.ats_score ?? 0) -
+                                (previousAnalysis.ats_score ?? 0) < 0
+                            ? "text-red-600"
+                            : "text-slate-700"
+                        }`}
+                      >
+                        {(analysis.ats_score ?? 0) -
+                          (previousAnalysis.ats_score ?? 0) > 0
+                          ? "+"
+                          : ""}
+                        {(analysis.ats_score ?? 0) -
+                          (previousAnalysis.ats_score ?? 0)}{" "}
+                        points
+                      </p>
+                      <p className="text-xs text-slate-500 mt-1">
+                        {(analysis.ats_score ?? 0) -
+                          (previousAnalysis.ats_score ?? 0) > 0
+                          ? "Improvement"
+                          : (analysis.ats_score ?? 0) -
+                              (previousAnalysis.ats_score ?? 0) < 0
+                          ? "Score decreased"
+                          : "No score change"}
+                      </p>
+                    </div>
+
+                    <div className="rounded-xl bg-blue-50 border border-blue-200 p-5 text-center">
+                      <p className="text-sm font-medium text-blue-700">
+                        Latest Score
+                      </p>
+                      <p className="text-4xl font-bold text-blue-900 mt-2">
+                        {analysis.ats_score ?? 0}/100
+                      </p>
+                      <p className="text-xs text-blue-700 mt-1">
+                        {analysis.file_name || "Latest resume"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <p className="text-xs text-slate-500 mt-4">
+                    Comparison is available during this page session after you upload and analyze another resume.
+                    Scores are estimates based on the current ATS scoring rules.
+                  </p>
+                </div>
+              )}
 
             {/* Statistics */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
