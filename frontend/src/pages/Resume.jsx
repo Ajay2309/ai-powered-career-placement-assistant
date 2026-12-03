@@ -200,9 +200,9 @@ function Resume() {
   };
 
   const getScoreColor = (score) => {
-    if (score >= 80) return "text-green-600";
+    if (score >= 80) return "text-emerald-300";
     if (score >= 60) return "text-blue-600";
-    if (score >= 40) return "text-amber-600";
+    if (score >= 40) return "text-amber-300";
     return "text-red-600";
   };
 
@@ -214,10 +214,10 @@ function Resume() {
   };
 
   const getProgressColor = (score) => {
-    if (score >= 80) return "bg-green-500";
-    if (score >= 60) return "bg-blue-500";
-    if (score >= 40) return "bg-amber-500";
-    return "bg-red-500";
+    if (score >= 80) return "bg-emerald-500/100";
+    if (score >= 60) return "bg-blue-500/100";
+    if (score >= 40) return "bg-amber-500/100";
+    return "bg-red-500/100";
   };
 
   // Suggest a practical resume section for each missing job keyword.
@@ -240,17 +240,17 @@ function Resume() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 px-4 py-8 md:px-8">
+    <div className="min-h-screen bg-[#080d1a] px-4 py-8 text-slate-100 md:px-8">
       <div className="max-w-6xl mx-auto">
 
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-8 border-b border-white/[0.07] pb-6">
           <div>
-            <h1 className="text-3xl font-bold text-slate-900">
+            <h1 className="text-3xl font-bold text-white">
               Resume ATS Optimization Dashboard
             </h1>
 
-            <p className="text-slate-500 mt-2">
+            <p className="text-slate-400 mt-2">
               Analyze your resume, check ATS compatibility, and match it with jobs.
             </p>
           </div>
@@ -258,33 +258,33 @@ function Resume() {
           <button
             type="button"
             onClick={() => navigate("/dashboard")}
-            className="bg-slate-800 hover:bg-slate-700 text-white px-5 py-2.5 rounded-lg transition"
+            className="bg-[#1b2a43] hover:bg-[#263955] text-white px-5 py-2.5 rounded-lg transition"
           >
             Back to Dashboard
           </button>
         </div>
 
         {/* Upload Section */}
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
+        <div className="bg-[#101a2c] rounded-2xl shadow-xl shadow-black/10 border border-white/[0.08] p-6 md:p-8">
           <div className="mb-6">
-            <h2 className="text-xl font-bold text-slate-900">
+            <h2 className="text-xl font-bold text-white">
               Upload Your Resume
             </h2>
 
-            <p className="text-slate-500 text-sm mt-2">
+            <p className="text-slate-400 text-sm mt-2">
               Upload your resume in PDF format. Maximum file size is 5 MB.
             </p>
           </div>
 
           <form onSubmit={handleUpload}>
-            <div className="border-2 border-dashed border-blue-300 rounded-xl bg-blue-50 p-8 text-center">
+            <div className="border-2 border-dashed border-blue-400/30 rounded-2xl bg-blue-500/[0.07] p-8 text-center transition hover:border-blue-400/60">
               <div className="text-5xl mb-4">📄</div>
 
-              <h3 className="text-lg font-semibold text-slate-800">
+              <h3 className="text-lg font-semibold text-slate-100">
                 Select Your Resume
               </h3>
 
-              <p className="text-sm text-slate-500 mt-2 mb-5">
+              <p className="text-sm text-slate-400 mt-2 mb-5">
                 Choose a PDF file from your computer.
               </p>
 
@@ -293,7 +293,7 @@ function Resume() {
                 accept=".pdf,application/pdf"
                 onChange={handleFileChange}
                 disabled={loading}
-                className="block w-full max-w-md mx-auto text-sm text-slate-600
+                className="block w-full max-w-md mx-auto text-sm text-slate-300
                   file:mr-4 file:py-2 file:px-4
                   file:rounded-lg file:border-0
                   file:bg-blue-600 file:text-white
@@ -302,7 +302,7 @@ function Resume() {
               />
 
               {file && (
-                <div className="mt-5 text-sm text-green-700 font-medium">
+                <div className="mt-5 text-sm text-emerald-300 font-medium">
                   Selected file: {file.name}
                 </div>
               )}
@@ -311,7 +311,7 @@ function Resume() {
             <button
               type="submit"
               disabled={loading || !file}
-              className="w-full mt-6 bg-blue-600 hover:bg-blue-700
+              className="w-full mt-6 bg-blue-600 hover:bg-blue-500
                 disabled:opacity-50 disabled:cursor-not-allowed
                 text-white font-semibold py-3 rounded-lg transition"
             >
@@ -324,10 +324,10 @@ function Resume() {
             <div
               className={`mt-5 p-4 rounded-lg text-sm font-medium ${
                 messageType === "error"
-                  ? "bg-red-50 text-red-700 border border-red-200"
+                  ? "bg-red-500/10 text-red-300 border border-red-400/20"
                   : messageType === "success"
-                  ? "bg-green-50 text-green-700 border border-green-200"
-                  : "bg-blue-50 text-blue-700 border border-blue-200"
+                  ? "bg-emerald-500/10 text-emerald-300 border border-emerald-400/20"
+                  : "bg-blue-500/10 text-blue-300 border border-blue-400/20"
               }`}
             >
               {message}
@@ -337,29 +337,29 @@ function Resume() {
 
         {/* Uploaded Resume */}
         {resume && (
-          <div className="mt-8 bg-white rounded-2xl shadow-sm border border-green-200 p-6">
+          <div className="mt-8 bg-[#101a2c] rounded-2xl shadow-sm border border-emerald-400/20 p-6">
             <div className="flex items-center gap-3 mb-5">
-              <div className="bg-green-100 text-green-700 rounded-full w-11 h-11 flex items-center justify-center text-xl">
+              <div className="bg-emerald-500/15 text-emerald-300 rounded-full w-11 h-11 flex items-center justify-center text-xl">
                 ✓
               </div>
 
               <div>
-                <h2 className="text-xl font-bold text-green-800">
+                <h2 className="text-xl font-bold text-emerald-200">
                   Resume Uploaded Successfully
                 </h2>
 
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-slate-400">
                   Your resume is ready for analysis.
                 </p>
               </div>
             </div>
 
-            <div className="bg-slate-50 rounded-lg p-4 space-y-2">
-              <p className="text-slate-700">
+            <div className="bg-[#142139] rounded-lg p-4 space-y-2">
+              <p className="text-slate-300">
                 <strong>File Name:</strong> {resume.file_name}
               </p>
 
-              <p className="text-slate-700">
+              <p className="text-slate-300">
                 <strong>Resume ID:</strong> {resume.resume_id}
               </p>
             </div>
@@ -368,7 +368,7 @@ function Resume() {
               type="button"
               onClick={handleAnalyze}
               disabled={analyzing}
-              className="w-full mt-5 bg-purple-600 hover:bg-purple-700
+              className="w-full mt-5 bg-purple-600 hover:bg-purple-500
                 disabled:opacity-50 text-white font-semibold
                 py-3 rounded-lg transition"
             >
@@ -383,22 +383,22 @@ function Resume() {
 
             {/* Dashboard Header */}
             <div>
-              <h2 className="text-2xl font-bold text-slate-900">
+              <h2 className="text-2xl font-bold text-white">
                 Resume Analysis Dashboard
               </h2>
 
-              <p className="text-slate-500 mt-2">
+              <p className="text-slate-400 mt-2">
                 Review your ATS score, resume sections, skills, and improvements.
               </p>
             </div>
 
             {/* ATS Score */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
+            <div className="bg-[#101a2c] rounded-2xl border border-white/[0.08] shadow-sm p-6 md:p-8">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
 
                 {/* Score Circle */}
                 <div className="flex flex-col items-center justify-center">
-                  <h3 className="text-lg font-bold text-slate-800 mb-5">
+                  <h3 className="text-lg font-bold text-slate-100 mb-5">
                     ATS Compatibility Score
                   </h3>
 
@@ -419,7 +419,7 @@ function Resume() {
                       )`,
                     }}
                   >
-                    <div className="w-36 h-36 rounded-full bg-white flex flex-col items-center justify-center shadow-inner">
+                    <div className="w-36 h-36 rounded-full bg-[#101a2c] flex flex-col items-center justify-center shadow-inner">
                       <span
                         className={`text-5xl font-extrabold ${getScoreColor(
                           analysis.ats_score ?? 0
@@ -428,7 +428,7 @@ function Resume() {
                         {analysis.ats_score ?? 0}
                       </span>
 
-                      <span className="text-slate-500 text-sm font-medium">
+                      <span className="text-slate-400 text-sm font-medium">
                         out of 100
                       </span>
                     </div>
@@ -442,7 +442,7 @@ function Resume() {
                     {getScoreLabel(analysis.ats_score ?? 0)}
                   </span>
 
-                  <p className="text-xs text-slate-500 text-center mt-2 max-w-xs">
+                  <p className="text-xs text-slate-400 text-center mt-2 max-w-xs">
                     This is an estimated score based on resume structure,
                     content, skills, and measurable achievements.
                   </p>
@@ -450,7 +450,7 @@ function Resume() {
 
                 {/* Score Breakdown */}
                 <div>
-                  <h3 className="text-lg font-bold text-slate-800 mb-5">
+                  <h3 className="text-lg font-bold text-slate-100 mb-5">
                     Score Breakdown
                   </h3>
 
@@ -473,16 +473,16 @@ function Resume() {
                         return (
                           <div key={category}>
                             <div className="flex justify-between items-center mb-1">
-                              <span className="text-sm font-medium text-slate-700">
+                              <span className="text-sm font-medium text-slate-300">
                                 {category}
                               </span>
 
-                              <span className="text-sm font-bold text-slate-800">
+                              <span className="text-sm font-bold text-slate-100">
                                 {points}/{max}
                               </span>
                             </div>
 
-                            <div className="w-full bg-slate-100 rounded-full h-2.5">
+                            <div className="w-full bg-[#18263d] rounded-full h-2.5">
                               <div
                                 className={`h-2.5 rounded-full transition-all ${getProgressColor(
                                   percentage
@@ -504,42 +504,42 @@ function Resume() {
             {previousAnalysis &&
               previousAnalysis.ats_score !== undefined &&
               previousAnalysis.ats_score !== null && (
-                <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6">
+                <div className="bg-[#101a2c] border border-white/[0.08] rounded-2xl shadow-sm p-6">
                   <div className="mb-5">
-                    <h3 className="text-xl font-bold text-slate-900">
+                    <h3 className="text-xl font-bold text-white">
                       Before-and-After ATS Score Comparison
                     </h3>
-                    <p className="text-sm text-slate-500 mt-1">
+                    <p className="text-sm text-slate-400 mt-1">
                       Compare your previous analyzed resume with the latest version.
                     </p>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
-                    <div className="rounded-xl bg-slate-50 border border-slate-200 p-5 text-center">
-                      <p className="text-sm font-medium text-slate-600">
+                    <div className="rounded-xl bg-[#142139] border border-white/[0.08] p-5 text-center">
+                      <p className="text-sm font-medium text-slate-300">
                         Previous Score
                       </p>
-                      <p className="text-4xl font-bold text-slate-800 mt-2">
+                      <p className="text-4xl font-bold text-slate-100 mt-2">
                         {previousAnalysis.ats_score}/100
                       </p>
-                      <p className="text-xs text-slate-500 mt-1">
+                      <p className="text-xs text-slate-400 mt-1">
                         {previousAnalysis.file_name || "Previous resume"}
                       </p>
                     </div>
 
                     <div className="text-center">
-                      <p className="text-sm font-medium text-slate-600">
+                      <p className="text-sm font-medium text-slate-300">
                         Score Change
                       </p>
                       <p
                         className={`text-3xl font-extrabold mt-2 ${
                           (analysis.ats_score ?? 0) -
                             (previousAnalysis.ats_score ?? 0) > 0
-                            ? "text-green-600"
+                            ? "text-emerald-300"
                             : (analysis.ats_score ?? 0) -
                                 (previousAnalysis.ats_score ?? 0) < 0
                             ? "text-red-600"
-                            : "text-slate-700"
+                            : "text-slate-300"
                         }`}
                       >
                         {(analysis.ats_score ?? 0) -
@@ -550,7 +550,7 @@ function Resume() {
                           (previousAnalysis.ats_score ?? 0)}{" "}
                         points
                       </p>
-                      <p className="text-xs text-slate-500 mt-1">
+                      <p className="text-xs text-slate-400 mt-1">
                         {(analysis.ats_score ?? 0) -
                           (previousAnalysis.ats_score ?? 0) > 0
                           ? "Improvement"
@@ -561,20 +561,20 @@ function Resume() {
                       </p>
                     </div>
 
-                    <div className="rounded-xl bg-blue-50 border border-blue-200 p-5 text-center">
-                      <p className="text-sm font-medium text-blue-700">
+                    <div className="rounded-xl bg-blue-500/10 border border-blue-400/20 p-5 text-center">
+                      <p className="text-sm font-medium text-blue-300">
                         Latest Score
                       </p>
-                      <p className="text-4xl font-bold text-blue-900 mt-2">
+                      <p className="text-4xl font-bold text-blue-200 mt-2">
                         {analysis.ats_score ?? 0}/100
                       </p>
-                      <p className="text-xs text-blue-700 mt-1">
+                      <p className="text-xs text-blue-300 mt-1">
                         {analysis.file_name || "Latest resume"}
                       </p>
                     </div>
                   </div>
 
-                  <p className="text-xs text-slate-500 mt-4">
+                  <p className="text-xs text-slate-400 mt-4">
                     Comparison is available during this page session after you upload and analyze another resume.
                     Scores are estimates based on the current ATS scoring rules.
                   </p>
@@ -583,38 +583,38 @@ function Resume() {
 
             {/* Statistics */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <div className="bg-blue-50 border border-blue-200 rounded-xl p-6">
-                <p className="text-sm font-medium text-blue-700">
+              <div className="bg-blue-500/10 border border-blue-400/20 rounded-xl p-6">
+                <p className="text-sm font-medium text-blue-300">
                   Total Technical Skills
                 </p>
 
-                <h3 className="text-4xl font-bold text-blue-900 mt-3">
+                <h3 className="text-4xl font-bold text-blue-200 mt-3">
                   {analysis.total_skills ?? analysis.skills?.length ?? 0}
                 </h3>
 
-                <p className="text-sm text-blue-700 mt-2">
+                <p className="text-sm text-blue-300 mt-2">
                   Skills identified in your resume
                 </p>
               </div>
 
-              <div className="bg-green-50 border border-green-200 rounded-xl p-6">
-                <p className="text-sm font-medium text-green-700">
+              <div className="bg-emerald-500/10 border border-emerald-400/20 rounded-xl p-6">
+                <p className="text-sm font-medium text-emerald-300">
                   Resume Word Count
                 </p>
 
-                <h3 className="text-4xl font-bold text-green-900 mt-3">
+                <h3 className="text-4xl font-bold text-emerald-200 mt-3">
                   {analysis.word_count ?? 0}
                 </h3>
 
-                <p className="text-sm text-green-700 mt-2">
+                <p className="text-sm text-emerald-300 mt-2">
                   Total words extracted from your resume
                 </p>
               </div>
             </div>
 
             {/* Resume Sections */}
-            <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
-              <h3 className="text-xl font-bold text-slate-900 mb-5">
+            <div className="bg-[#101a2c] border border-white/[0.08] rounded-xl p-6 shadow-sm">
+              <h3 className="text-xl font-bold text-white mb-5">
                 Resume Section Analysis
               </h3>
 
@@ -626,19 +626,19 @@ function Resume() {
                         key={section}
                         className={`flex items-center justify-between p-4 rounded-lg border ${
                           details.present
-                            ? "bg-green-50 border-green-200"
-                            : "bg-red-50 border-red-200"
+                            ? "bg-emerald-500/10 border-emerald-400/20"
+                            : "bg-red-500/10 border-red-400/20"
                         }`}
                       >
-                        <span className="font-medium text-slate-800">
+                        <span className="font-medium text-slate-100">
                           {section}
                         </span>
 
                         <span
                           className={`text-sm font-bold ${
                             details.present
-                              ? "text-green-700"
-                              : "text-red-700"
+                              ? "text-emerald-300"
+                              : "text-red-300"
                           }`}
                         >
                           {details.present ? "✓ Present" : "✗ Missing"}
@@ -648,15 +648,15 @@ function Resume() {
                   )}
                 </div>
               ) : (
-                <p className="text-slate-500">
+                <p className="text-slate-400">
                   Section analysis is not available.
                 </p>
               )}
             </div>
 
             {/* Technical Skills */}
-            <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
-              <h3 className="text-xl font-bold text-slate-900 mb-4">
+            <div className="bg-[#101a2c] border border-white/[0.08] rounded-xl p-6 shadow-sm">
+              <h3 className="text-xl font-bold text-white mb-4">
                 Technical Skills
               </h3>
 
@@ -665,28 +665,28 @@ function Resume() {
                   {analysis.skills.map((skill) => (
                     <span
                       key={skill}
-                      className="bg-blue-100 text-blue-800 px-4 py-2 rounded-full text-sm font-semibold"
+                      className="bg-blue-500/15 text-blue-200 px-4 py-2 rounded-full text-sm font-semibold"
                     >
                       {skill}
                     </span>
                   ))}
                 </div>
               ) : (
-                <p className="text-slate-500">
+                <p className="text-slate-400">
                   No technical skills were detected in your resume.
                 </p>
               )}
             </div>
 
             {/* Keyword Analysis */}
-            <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
-              <h3 className="text-xl font-bold text-slate-900 mb-4">
+            <div className="bg-[#101a2c] border border-white/[0.08] rounded-xl p-6 shadow-sm">
+              <h3 className="text-xl font-bold text-white mb-4">
                 Keyword Analysis
               </h3>
 
               {analysis.keyword_analysis?.keywords_found?.length > 0 ? (
                 <>
-                  <p className="text-sm text-slate-500 mb-4">
+                  <p className="text-sm text-slate-400 mb-4">
                     {analysis.keyword_analysis.total_keywords_found ?? 0} technical
                     keywords detected.
                   </p>
@@ -695,7 +695,7 @@ function Resume() {
                     {analysis.keyword_analysis.keywords_found.map((keyword) => (
                       <span
                         key={keyword}
-                        className="bg-purple-100 text-purple-800 px-3 py-1.5 rounded-full text-sm font-medium"
+                        className="bg-purple-500/15 text-purple-200 px-3 py-1.5 rounded-full text-sm font-medium"
                       >
                         {keyword}
                       </span>
@@ -703,14 +703,14 @@ function Resume() {
                   </div>
                 </>
               ) : (
-                <p className="text-slate-500">
+                <p className="text-slate-400">
                   No keywords were detected.
                 </p>
               )}
 
               {analysis.keyword_analysis?.recommended_keywords?.length > 0 && (
                 <div className="mt-6">
-                  <h4 className="font-semibold text-slate-800 mb-3">
+                  <h4 className="font-semibold text-slate-100 mb-3">
                     Other Skills You May Want to Include
                   </h4>
 
@@ -719,7 +719,7 @@ function Resume() {
                       (keyword) => (
                         <span
                           key={keyword}
-                          className="bg-slate-100 text-slate-700 px-3 py-1.5 rounded-full text-sm"
+                          className="bg-[#18263d] text-slate-300 px-3 py-1.5 rounded-full text-sm"
                         >
                           {keyword}
                         </span>
@@ -727,7 +727,7 @@ function Resume() {
                     )}
                   </div>
 
-                  <p className="text-xs text-slate-500 mt-3">
+                  <p className="text-xs text-slate-400 mt-3">
                     Only add skills that you genuinely know or have practiced.
                   </p>
                 </div>
@@ -735,8 +735,8 @@ function Resume() {
             </div>
 
             {/* Suggestions */}
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-6">
-              <h3 className="text-xl font-bold text-amber-900 mb-4">
+            <div className="bg-amber-500/10 border border-amber-400/20 rounded-xl p-6">
+              <h3 className="text-xl font-bold text-amber-200 mb-4">
                 Resume Improvement Suggestions
               </h3>
 
@@ -745,24 +745,24 @@ function Resume() {
                   {analysis.suggestions.map((suggestion, index) => (
                     <div key={index} className="flex items-start gap-3">
                       <span
-                        className="bg-amber-200 text-amber-900 w-7 h-7 flex items-center justify-center rounded-full font-bold shrink-0"
+                        className="bg-amber-500/15 text-amber-200 w-7 h-7 flex items-center justify-center rounded-full font-bold shrink-0"
                       >
                         {index + 1}
                       </span>
 
-                      <p className="text-slate-700 pt-1">{suggestion}</p>
+                      <p className="text-slate-300 pt-1">{suggestion}</p>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-slate-600">
+                <p className="text-slate-300">
                   No additional improvement suggestions are available.
                 </p>
               )}
             </div>
 
             {/* Summary */}
-            <div className="bg-slate-900 text-white rounded-xl p-6">
+            <div className="bg-[#0c1425] text-white rounded-xl p-6">
               <h3 className="text-xl font-bold mb-3">
                 Analysis Summary
               </h3>
@@ -777,12 +777,12 @@ function Resume() {
             </div>
 
             {/* Job Description Matcher */}
-            <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 md:p-8">
-              <h2 className="text-2xl font-bold text-slate-900 mb-2">
+            <div className="bg-[#101a2c] border border-white/[0.08] rounded-2xl shadow-sm p-6 md:p-8">
+              <h2 className="text-2xl font-bold text-white mb-2">
                 Match Resume With a Job Description
               </h2>
 
-              <p className="text-slate-500 mb-6">
+              <p className="text-slate-400 mb-6">
                 Paste a job description to see how closely your resume matches
                 its requirements.
               </p>
@@ -790,7 +790,7 @@ function Resume() {
               <form onSubmit={handleJobMatch}>
                 <label
                   htmlFor="jobDescription"
-                  className="block text-sm font-semibold text-slate-700 mb-2"
+                  className="block text-sm font-semibold text-slate-300 mb-2"
                 >
                   Job Description
                 </label>
@@ -805,10 +805,10 @@ function Resume() {
                   rows={8}
                   maxLength={15000}
                   placeholder="Paste the job description here..."
-                  className="w-full border border-slate-300 rounded-xl p-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y"
+                  className="w-full border border-white/10 rounded-xl p-4 focus:ring-2 focus:ring-blue-500/40 focus:border-blue-400 outline-none resize-y"
                 />
 
-                <div className="flex justify-between text-xs text-slate-500 mt-2">
+                <div className="flex justify-between text-xs text-slate-400 mt-2">
                   <span>Minimum 20 characters</span>
                   <span>{jobDescription.length}/15000</span>
                 </div>
@@ -816,7 +816,7 @@ function Resume() {
                 <button
                   type="submit"
                   disabled={matching || jobDescription.trim().length < 20}
-                  className="w-full mt-5 bg-indigo-600 hover:bg-indigo-700
+                  className="w-full mt-5 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500
                     disabled:opacity-50 disabled:cursor-not-allowed
                     text-white font-semibold py-3 rounded-lg transition"
                 >
@@ -826,35 +826,35 @@ function Resume() {
 
               {/* Job Match Results */}
               {jobMatch && (
-                <div className="mt-8 border-t border-slate-200 pt-8 space-y-6">
+                <div className="mt-8 border-t border-white/[0.08] pt-8 space-y-6">
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-5 text-center">
-                      <p className="text-indigo-700 text-sm font-medium">
+                    <div className="bg-indigo-500/10 border border-indigo-400/20 rounded-xl p-5 text-center">
+                      <p className="text-indigo-300 text-sm font-medium">
                         Overall Match
                       </p>
 
-                      <p className="text-4xl font-bold text-indigo-900 mt-2">
+                      <p className="text-4xl font-bold text-indigo-200 mt-2">
                         {jobMatch.match_percentage}%
                       </p>
                     </div>
 
-                    <div className="bg-blue-50 border border-blue-200 rounded-xl p-5 text-center">
-                      <p className="text-blue-700 text-sm font-medium">
+                    <div className="bg-blue-500/10 border border-blue-400/20 rounded-xl p-5 text-center">
+                      <p className="text-blue-300 text-sm font-medium">
                         Skill Match
                       </p>
 
-                      <p className="text-4xl font-bold text-blue-900 mt-2">
+                      <p className="text-4xl font-bold text-blue-200 mt-2">
                         {jobMatch.skill_match_percentage}%
                       </p>
                     </div>
 
-                    <div className="bg-purple-50 border border-purple-200 rounded-xl p-5 text-center">
-                      <p className="text-purple-700 text-sm font-medium">
+                    <div className="bg-purple-500/10 border border-purple-400/20 rounded-xl p-5 text-center">
+                      <p className="text-purple-300 text-sm font-medium">
                         Keyword Match
                       </p>
 
-                      <p className="text-4xl font-bold text-purple-900 mt-2">
+                      <p className="text-4xl font-bold text-purple-200 mt-2">
                         {jobMatch.keyword_match_percentage}%
                       </p>
                     </div>
@@ -862,7 +862,7 @@ function Resume() {
 
                   {/* Matched Skills */}
                   <div>
-                    <h3 className="text-lg font-bold text-green-800 mb-3">
+                    <h3 className="text-lg font-bold text-emerald-200 mb-3">
                       Matched Skills ({jobMatch.matched_skills?.length ?? 0})
                     </h3>
 
@@ -871,14 +871,14 @@ function Resume() {
                         {jobMatch.matched_skills.map((skill) => (
                           <span
                             key={skill}
-                            className="bg-green-100 text-green-800 px-3 py-2 rounded-full text-sm font-medium"
+                            className="bg-emerald-500/15 text-emerald-200 px-3 py-2 rounded-full text-sm font-medium"
                           >
                             ✓ {skill}
                           </span>
                         ))}
                       </div>
                     ) : (
-                      <p className="text-slate-500">
+                      <p className="text-slate-400">
                         No matching skills were found.
                       </p>
                     )}
@@ -886,7 +886,7 @@ function Resume() {
 
                   {/* Missing Skills */}
                   <div>
-                    <h3 className="text-lg font-bold text-red-800 mb-3">
+                    <h3 className="text-lg font-bold text-red-200 mb-3">
                       Missing Skills ({jobMatch.missing_skills?.length ?? 0})
                     </h3>
 
@@ -895,14 +895,14 @@ function Resume() {
                         {jobMatch.missing_skills.map((skill) => (
                           <span
                             key={skill}
-                            className="bg-red-100 text-red-800 px-3 py-2 rounded-full text-sm font-medium"
+                            className="bg-red-500/15 text-red-200 px-3 py-2 rounded-full text-sm font-medium"
                           >
                             {skill}
                           </span>
                         ))}
                       </div>
                     ) : (
-                      <p className="text-green-700">
+                      <p className="text-emerald-300">
                         Your resume contains all detected technical skills from
                         this job description.
                       </p>
@@ -911,7 +911,7 @@ function Resume() {
 
                   {/* Matched Keywords */}
                   <div>
-                    <h3 className="text-lg font-bold text-slate-800 mb-3">
+                    <h3 className="text-lg font-bold text-slate-100 mb-3">
                       Matched Keywords
                     </h3>
 
@@ -920,14 +920,14 @@ function Resume() {
                         {jobMatch.matched_keywords.map((keyword) => (
                           <span
                             key={keyword}
-                            className="bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-full text-sm"
+                            className="bg-emerald-500/15 text-emerald-200 px-3 py-1.5 rounded-full text-sm"
                           >
                             {keyword}
                           </span>
                         ))}
                       </div>
                     ) : (
-                      <p className="text-slate-500">
+                      <p className="text-slate-400">
                         No matching keywords were found.
                       </p>
                     )}
@@ -935,7 +935,7 @@ function Resume() {
 
                   {/* Missing Keywords */}
                   <div>
-                    <h3 className="text-lg font-bold text-orange-800 mb-3">
+                    <h3 className="text-lg font-bold text-orange-200 mb-3">
                       Missing Keywords
                     </h3>
 
@@ -944,36 +944,36 @@ function Resume() {
                         {jobMatch.missing_keywords.map((keyword) => (
                           <span
                             key={keyword}
-                            className="bg-orange-100 text-orange-800 px-3 py-1.5 rounded-full text-sm"
+                            className="bg-orange-500/15 text-orange-200 px-3 py-1.5 rounded-full text-sm"
                           >
                             {keyword}
                           </span>
                         ))}
                       </div>
                     ) : (
-                      <p className="text-green-700">
+                      <p className="text-emerald-300">
                         No missing keywords detected.
                       </p>
                     )}
                   </div>
 
                   {/* ATS Keyword Optimization Assistant */}
-                  <div className="rounded-2xl border border-indigo-200 bg-indigo-50 p-6">
+                  <div className="rounded-2xl border border-indigo-400/20 bg-indigo-500/10 p-6">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
                       <div>
-                        <h3 className="text-xl font-bold text-indigo-950">
+                        <h3 className="text-xl font-bold text-indigo-100">
                           ATS Keyword Optimization Assistant
                         </h3>
-                        <p className="text-sm text-indigo-800 mt-1">
+                        <p className="text-sm text-indigo-200 mt-1">
                           See how closely your resume matches the important keywords in this job description.
                         </p>
                       </div>
 
-                      <div className="rounded-xl bg-white border border-indigo-200 px-5 py-3 text-center shrink-0">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">
+                      <div className="rounded-xl bg-[#101a2c] border border-indigo-400/20 px-5 py-3 text-center shrink-0">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-indigo-300">
                           Keyword Optimization Score
                         </p>
-                        <p className="text-3xl font-extrabold text-indigo-950 mt-1">
+                        <p className="text-3xl font-extrabold text-indigo-100 mt-1">
                           {jobMatch.keyword_match_percentage ?? 0}%
                         </p>
                       </div>
@@ -981,30 +981,30 @@ function Resume() {
 
                     {jobMatch.missing_keywords?.length > 0 ? (
                       <>
-                        <h4 className="font-semibold text-slate-900 mb-3">
+                        <h4 className="font-semibold text-white mb-3">
                           Where to address missing keywords
                         </h4>
                         <div className="space-y-3">
                           {jobMatch.missing_keywords.map((keyword) => (
                             <div
                               key={keyword}
-                              className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-lg bg-white border border-indigo-100 p-4"
+                              className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-lg bg-[#101a2c] border border-indigo-100 p-4"
                             >
-                              <span className="font-semibold text-slate-800">
+                              <span className="font-semibold text-slate-100">
                                 {keyword}
                               </span>
-                              <span className="text-sm text-indigo-800">
+                              <span className="text-sm text-indigo-200">
                                 Suggested section: <strong>{getSuggestedSection(keyword)}</strong>
                               </span>
                             </div>
                           ))}
                         </div>
-                        <p className="text-xs text-slate-600 mt-4">
+                        <p className="text-xs text-slate-300 mt-4">
                           These are placement suggestions, not claims about your experience. Add a keyword only when it accurately describes a skill, project, or experience you genuinely have.
                         </p>
                       </>
                     ) : (
-                      <p className="text-green-800 font-medium">
+                      <p className="text-emerald-200 font-medium">
                         No missing keywords were identified for this job description. Keep your resume accurate and tailored to the role.
                       </p>
                     )}
@@ -1012,15 +1012,15 @@ function Resume() {
 
                   {/* Recommendations */}
                   {jobMatch.recommendations?.length > 0 && (
-                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-5">
-                      <h3 className="text-lg font-bold text-amber-900 mb-3">
+                    <div className="bg-amber-500/10 border border-amber-400/20 rounded-xl p-5">
+                      <h3 className="text-lg font-bold text-amber-200 mb-3">
                         Job Match Recommendations
                       </h3>
 
                       <ul className="space-y-3">
                         {jobMatch.recommendations.map((recommendation, index) => (
-                          <li key={index} className="flex gap-3 text-slate-700">
-                            <span className="text-amber-600 font-bold">
+                          <li key={index} className="flex gap-3 text-slate-300">
+                            <span className="text-amber-300 font-bold">
                               {index + 1}.
                             </span>
 
