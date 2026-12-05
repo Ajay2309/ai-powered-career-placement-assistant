@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import api from "../services/api";
 
 function Login() {
@@ -17,15 +17,11 @@ function Login() {
 
     try {
       const response = await api.post("/login", {
-        email,
+        email: email.trim().toLowerCase(),
         password,
       });
 
-      localStorage.setItem(
-        "access_token",
-        response.data.access_token
-      );
-
+      localStorage.setItem("access_token", response.data.access_token);
       navigate("/dashboard");
     } catch (error) {
       setMessage(
@@ -39,7 +35,6 @@ function Login() {
   return (
     <div className="min-h-screen bg-slate-900 flex items-center justify-center px-4">
       <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
-
         <h1 className="text-3xl font-bold text-slate-900 text-center mb-2">
           Welcome Back
         </h1>
@@ -49,12 +44,10 @@ function Login() {
         </p>
 
         <form onSubmit={handleLogin} className="space-y-5">
-
           <div>
             <label className="block text-sm font-medium mb-2">
               Email Address
             </label>
-
             <input
               type="email"
               value={email}
@@ -69,7 +62,6 @@ function Login() {
             <label className="block text-sm font-medium mb-2">
               Password
             </label>
-
             <input
               type="password"
               value={password}
@@ -87,15 +79,25 @@ function Login() {
           >
             {loading ? "Signing in..." : "Sign In"}
           </button>
-
         </form>
 
         {message && (
-          <p className="mt-5 text-center text-sm font-medium text-blue-600">
+          <p className="mt-5 text-center text-sm font-medium text-red-600">
             {message}
           </p>
         )}
 
+        <div className="mt-6 text-center border-t pt-5">
+          <p className="text-sm text-slate-600">
+            Don't have an account?{" "}
+            <Link
+              to="/register"
+              className="font-semibold text-blue-600 hover:text-blue-800"
+            >
+              Create Account
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );
