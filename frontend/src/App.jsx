@@ -20,6 +20,7 @@ import Applications from "./pages/Applications";
 import Analytics from "./pages/Analytics";
 import Notifications from "./pages/Notifications";
 import ResumeBuilder from "./pages/ResumeBuilder";
+import Register from "./pages/Register";
 
 function ProtectedRoute({ children }) {
   const token = localStorage.getItem("access_token");
@@ -92,6 +93,10 @@ function App() {
             <ResumeBuilder />
           </ProtectedRoute>
         } />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />
+      }
+       />
       </Routes>
     </BrowserRouter>
   );
