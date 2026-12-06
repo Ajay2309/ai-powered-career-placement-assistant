@@ -10,6 +10,7 @@ function Register() {
     full_name: "",
     email: "",
     password: "",
+    confirmPassword: "",
     branch: "",
     graduation_year: "",
   });
@@ -17,6 +18,8 @@ function Register() {
   const [message, setMessage] = useState("");
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const handleChange = (e) => {
     setForm({
@@ -25,16 +28,46 @@ function Register() {
     });
   };
 
+  const getPasswordStrength = (password) => {
+    let score = 0;
+
+    if (password.length >= 8) score++;
+    if (/[A-Z]/.test(password)) score++;
+    if (/[a-z]/.test(password)) score++;
+    if (/[0-9]/.test(password)) score++;
+    if (/[^A-Za-z0-9]/.test(password)) score++;
+
+    if (!password) return { score: 0, label: "", color: "bg-slate-200" };
+    if (score <= 2) return { score, label: "Weak", color: "bg-red-500" };
+    if (score <= 4) return { score, label: "Medium", color: "bg-yellow-500" };
+
+    return { score, label: "Strong", color: "bg-green-500" };
+  };
+
+  const passwordStrength = getPasswordStrength(form.password);
+
   const handleRegister = async (e) => {
     e.preventDefault();
     setLoading(true);
     setMessage("");
     setSuccess(false);
 
+    if (form.password.length < 8) {
+      setMessage("Password must contain at least 8 characters.");
+      setLoading(false);
+      return;
+    }
+
+    if (form.password !== form.confirmPassword) {
+      setMessage("Passwords do not match.");
+      setLoading(false);
+      return;
+    }
+
     try {
       const payload = {
         full_name: form.full_name.trim(),
-        email: form.email.trim(),
+        email: form.email.trim().toLowerCase(),
         password: form.password,
         branch: form.branch.trim() || null,
         graduation_year: form.graduation_year
@@ -48,7 +81,8 @@ function Register() {
       setMessage("Account created successfully! You can now log in.");
     } catch (error) {
       setMessage(
-        error.response?.data?.detail || "Registration failed. Please try again."
+        error.response?.data?.detail ||
+        "Registration failed. Please try again."
       );
     } finally {
       setLoading(false);
@@ -105,17 +139,94 @@ function Register() {
             <label className="block text-sm font-medium mb-2">
               Password
             </label>
-            <input
-              type="password"
-              name="password"
-              value={form.password}
-              onChange={handleChange}
-              placeholder="Create a password (minimum 8 characters)"
-              minLength={8}
-              maxLength={128}
-              required
-              className="w-full border border-slate-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
+
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                name="password"
+                value={form.password}
+                onChange={handleChange}
+                placeholder="Create a password (minimum 8 characters)"
+                minLength={8}
+                maxLength={128}
+                required
+                className="w-full border border-slate-300 rounded-lg px-4 py-3 pr-14 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-xl"
+              >
+                {showPassword ? "🙈" : "👁️"}
+              </button>
+            </div>
+
+            {form.password && (
+              <div className="mt-3">
+                <div className="flex gap-1">
+                  {[1, 2, 3, 4, 5].map((level) => (
+                    <div
+                      key={level}
+                      className={`h-2 flex-1 rounded-full ${
+                        passwordStrength.score >= level
+                          ? passwordStrength.color
+                          : "bg-slate-200"
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <p className="text-xs mt-2 text-slate-600">
+                  Password strength:{" "}
+                  <span className="font-semibold">
+                    {passwordStrength.label}
+                  </span>
+                </p>
+              </div>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-2">
+              Confirm Password
+            </label>
+
+            <div className="relative">
+              <input
+                type={showConfirmPassword ? "text" : "password"}
+                name="confirmPassword"
+                value={form.confirmPassword}
+                onChange={handleChange}
+                placeholder="Re-enter your password"
+                minLength={8}
+                maxLength={128}
+                required
+                className="w-full border border-slate-300 rounded-lg px-4 py-3 pr-14 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-xl"
+              >
+                {showConfirmPassword ? "🙈" : "👁️"}
+              </button>
+            </div>
+
+            {form.confirmPassword && (
+              <p className={`text-xs mt-2 ${
+                form.password === form.confirmPassword
+                  ? "text-green-600"
+                  : "text-red-600"
+              }`}>
+                {form.password === form.confirmPassword
+                  ? "Passwords match"
+                  : "Passwords do not match"}
+              </p>
+            )}
           </div>
 
           <div>
