@@ -228,3 +228,46 @@ def login_for_swagger(
         "access_token": access_token,
         "token_type": "bearer",
     }
+
+@app.post("/change-password")
+def change_password(
+    password_data: schemas.ChangePasswordRequest,
+    current_student: models.Student = Depends(get_current_student),
+    db: Session = Depends(get_db),
+):
+    # Verify the existing password.
+    if not verify_password(
+        password_data.current_password,
+        current_student.password_hash,
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Current password is incorrect.",
+        )
+
+    # Prevent setting the same password again.
+    if verify_password(
+        password_data.new_password,
+        current_student.password_hash,
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="New password must be different from the current password.",
+        )
+
+    try:
+        current_student.password_hash = hash_password(
+            password_data.new_password
+        )
+        db.commit()
+
+        return {
+            "message": "Password changed successfully."
+        }
+
+    except Exception:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Unable to change password. Please try again.",
+        )

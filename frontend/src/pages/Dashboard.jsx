@@ -76,9 +76,11 @@ const features = [
     },
 ];
 
+
 const navigation = [
     { label: "Dashboard", path: "/dashboard", icon: "⌂" },
     { label: "My Profile", path: "/profile", icon: "◉" },
+    { label: "Change Password", path: "/change-password", icon: "🔐" },
     { label: "Resume Analysis", path: "/resume", icon: "▤" },
     { label: "Resume Builder", path: "/resume-builder", icon: "✧" },
     { label: "Find Jobs", path: "/jobs", icon: "⌕" },
@@ -90,6 +92,7 @@ const navigation = [
     { label: "Analytics", path: "/analytics", icon: "▥" },
     { label: "Notifications", path: "/notifications", icon: "♧" },
 ];
+
 
 function Dashboard() {
     const [menuOpen, setMenuOpen] = useState(false);
