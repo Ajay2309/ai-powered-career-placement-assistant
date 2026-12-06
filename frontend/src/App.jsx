@@ -21,6 +21,8 @@ import Analytics from "./pages/Analytics";
 import Notifications from "./pages/Notifications";
 import ResumeBuilder from "./pages/ResumeBuilder";
 import Register from "./pages/Register";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 
 function ProtectedRoute({ children }) {
   const token = localStorage.getItem("access_token");
@@ -97,6 +99,8 @@ function App() {
         <Route path="/register" element={<Register />
       }
        />
+       <Route path="/forgot-password" element={<ForgotPassword />} />
+       <Route path="/reset-password" element={<ResetPassword />} />
       </Routes>
     </BrowserRouter>
   );
