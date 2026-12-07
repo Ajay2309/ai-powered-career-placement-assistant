@@ -154,9 +154,6 @@ def login_student(
             existing_student.password_hash,
     )
 
-    print("LOGIN DEBUG - Student found:", existing_student is not None)
-    print("LOGIN DEBUG - Password valid:",      password_valid)
-
     if not existing_student or not password_valid:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
