@@ -146,10 +146,18 @@ def login_student(
     )
 
     # Verify the password.
-    if not existing_student or not verify_password(
-        student.password,
-        existing_student.password_hash,
-    ):
+    password_valid = False
+
+    if existing_student:
+        password_valid = verify_password(
+            student.password,
+            existing_student.password_hash,
+    )
+
+    print("LOGIN DEBUG - Student found:", existing_student is not None)
+    print("LOGIN DEBUG - Password valid:",      password_valid)
+
+    if not existing_student or not password_valid:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password.",
