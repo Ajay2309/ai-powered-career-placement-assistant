@@ -1,4 +1,3 @@
-
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI, Depends, HTTPException, status, Form
 from fastapi.security import OAuth2PasswordRequestForm
@@ -19,8 +18,6 @@ from app.application_tracker import router as application_tracker_router
 from app.notifications import router as notifications_router
 from app.ai_resume import router as ai_resume_router
 from app.password_reset import router as password_reset_router
-
-
 
 # Create database tables if they do not exist.
 Base.metadata.create_all(bind=engine)
@@ -51,6 +48,7 @@ app.include_router(application_tracker_router)
 app.include_router(notifications_router)
 app.include_router(ai_resume_router)
 app.include_router(password_reset_router)
+
 
 @app.get("/")
 def home():
@@ -97,9 +95,7 @@ def register_student(
     db: Session = Depends(get_db),
 ):
     existing_student = (
-        db.query(models.Student)
-        .filter(models.Student.email == student.email)
-        .first()
+        db.query(models.Student).filter(models.Student.email == student.email).first()
     )
 
     if existing_student:
@@ -130,6 +126,7 @@ def register_student(
 
     return new_student
 
+
 @app.post(
     "/login",
     response_model=schemas.TokenResponse,
@@ -140,9 +137,7 @@ def login_student(
 ):
     # Find the student using their email.
     existing_student = (
-        db.query(models.Student)
-        .filter(models.Student.email == student.email)
-        .first()
+        db.query(models.Student).filter(models.Student.email == student.email).first()
     )
 
     # Verify the password.
@@ -152,7 +147,7 @@ def login_student(
         password_valid = verify_password(
             student.password,
             existing_student.password_hash,
-    )
+        )
 
     if not existing_student or not password_valid:
         raise HTTPException(
@@ -162,14 +157,13 @@ def login_student(
         )
 
     # Generate a JWT access token.
-    access_token = create_access_token(
-        data={"sub": str(existing_student.id)}
-    )
+    access_token = create_access_token(data={"sub": str(existing_student.id)})
 
     return {
         "access_token": access_token,
         "token_type": "bearer",
     }
+
 
 @app.get(
     "/profile",
@@ -179,6 +173,7 @@ def get_student_profile(
     current_student: models.Student = Depends(get_current_student),
 ):
     return current_student
+
 
 @app.put(
     "/profile",
@@ -199,6 +194,7 @@ def update_student_profile(
 
     return current_student
 
+
 @app.get(
     "/dashboard",
     response_model=schemas.StudentDashboardResponse,
@@ -207,6 +203,7 @@ def get_student_dashboard(
     current_student: models.Student = Depends(get_current_student),
 ):
     return current_student
+
 
 @app.post("/token", response_model=schemas.TokenResponse)
 def login_for_swagger(
@@ -219,23 +216,30 @@ def login_for_swagger(
         .first()
     )
 
-    if not existing_student or not verify_password(
-        form_data.password,
-        existing_student.password_hash,
-    ):
+    password_valid = False
+
+    if existing_student:
+        password_valid = verify_password(
+            student.password,
+            existing_student.password_hash,
+        )
+
+    print("LOGIN DEBUG - Student found:", existing_student is not None)
+    print("LOGIN DEBUG - Password valid:", password_valid)
+
+    if not existing_student or not password_valid:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password.",
         )
 
-    access_token = create_access_token(
-        data={"sub": str(existing_student.id)}
-    )
+    access_token = create_access_token(data={"sub": str(existing_student.id)})
 
     return {
         "access_token": access_token,
         "token_type": "bearer",
     }
+
 
 @app.post("/change-password")
 def change_password(
@@ -264,14 +268,10 @@ def change_password(
         )
 
     try:
-        current_student.password_hash = hash_password(
-            password_data.new_password
-        )
+        current_student.password_hash = hash_password(password_data.new_password)
         db.commit()
 
-        return {
-            "message": "Password changed successfully."
-        }
+        return {"message": "Password changed successfully."}
 
     except Exception:
         db.rollback()
