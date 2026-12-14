@@ -1,4 +1,3 @@
-
 from datetime import datetime
 
 from sqlalchemy import (
@@ -10,6 +9,7 @@ from sqlalchemy import (
     String,
     Text,
     JSON,
+    Float,
 )
 
 from app.database import Base
@@ -57,11 +57,7 @@ class AssessmentAttempt(Base):
 
     id = Column(Integer, primary_key=True, index=True)
 
-    student_id = Column(
-        Integer,
-        ForeignKey("students.id"),
-        nullable=False
-    )
+    student_id = Column(Integer, ForeignKey("students.id"), nullable=False)
 
     total_questions = Column(Integer, nullable=False)
     correct_answers = Column(Integer, nullable=False)
@@ -71,11 +67,7 @@ class AssessmentAttempt(Base):
     topic_performance = Column(JSON, nullable=False)
     results = Column(JSON, nullable=False)
 
-    created_at = Column(
-        DateTime,
-        default=datetime.utcnow,
-        nullable=False
-    )
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
 
 class JobApplication(Base):
@@ -83,79 +75,44 @@ class JobApplication(Base):
 
     id = Column(Integer, primary_key=True, index=True)
 
-    student_id = Column(
-        Integer,
-        ForeignKey("students.id"),
-        nullable=False,
-        index=True
-    )
+    student_id = Column(Integer, ForeignKey("students.id"), nullable=False, index=True)
 
     job_title = Column(String(150), nullable=False)
     company = Column(String(150), nullable=False)
     location = Column(String(150), nullable=True)
     job_url = Column(String(500), nullable=True)
 
-    status = Column(
-        String(50),
-        default="Applied",
-        nullable=False
-    )
+    status = Column(String(50), default="Applied", nullable=False)
 
-    applied_date = Column(
-        DateTime,
-        default=datetime.utcnow,
-        nullable=False
-    )
+    applied_date = Column(DateTime, default=datetime.utcnow, nullable=False)
 
     notes = Column(Text, nullable=True)
 
-    created_at = Column(
-        DateTime,
-        default=datetime.utcnow,
-        nullable=False
-    )
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
     updated_at = Column(
-        DateTime,
-        default=datetime.utcnow,
-        onupdate=datetime.utcnow,
-        nullable=False
+        DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False
     )
+
+
 class Notification(Base):
     __tablename__ = "notifications"
 
     id = Column(Integer, primary_key=True, index=True)
 
-    student_id = Column(
-        Integer,
-        ForeignKey("students.id"),
-        nullable=False,
-        index=True
-    )
+    student_id = Column(Integer, ForeignKey("students.id"), nullable=False, index=True)
 
     title = Column(String(200), nullable=False)
 
     message = Column(Text, nullable=False)
 
-    notification_type = Column(
-        String(50),
-        default="general",
-        nullable=False
-    )
+    notification_type = Column(String(50), default="general", nullable=False)
 
-    is_read = Column(
-        Boolean,
-        default=False,
-        nullable=False
-    )
+    is_read = Column(Boolean, default=False, nullable=False)
 
     reminder_date = Column(DateTime, nullable=True)
 
-    created_at = Column(
-        DateTime,
-        default=datetime.utcnow,
-        nullable=False
-    )
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
 
 class PasswordResetToken(Base):
@@ -181,3 +138,42 @@ class PasswordResetToken(Base):
         default=datetime.utcnow,
         nullable=False,
     )
+
+
+class ResumeInterviewAttempt(Base):
+    __tablename__ = "resume_interview_attempts"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    student_id = Column(
+        Integer,
+        ForeignKey("students.id"),
+        nullable=False,
+        index=True,
+    )
+
+    resume_id = Column(
+        Integer,
+        ForeignKey("resumes.id"),
+        nullable=False,
+    )
+
+    questions_and_answers = Column(JSON, nullable=False)
+
+    total_questions = Column(Integer, nullable=False)
+
+    overall_score = Column(Float, nullable=True)
+
+    status = Column(
+        String(30),
+        default="in_progress",
+        nullable=False,
+    )
+
+    created_at = Column(
+        DateTime,
+        default=datetime.utcnow,
+        nullable=False,
+    )
+
+    completed_at = Column(DateTime, nullable=True)
